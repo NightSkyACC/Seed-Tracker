@@ -1,5 +1,6 @@
 import requests
 import discord
+import os
 from discord.ext import commands, tasks
 from datetime import date, datetime
 
@@ -401,3 +402,4 @@ async def auto_refresh_loop():
 
 
 bot.run(TOKEN)
+
