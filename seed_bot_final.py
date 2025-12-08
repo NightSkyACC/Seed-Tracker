@@ -329,7 +329,8 @@ bot = commands.Bot(command_prefix=COMMAND_PREFIX, intents=intents)
 @bot.event
 async def on_ready():
     print("Bot ready:", bot.user)
-    auto_refresh_loop.start()
+    if not auto_refresh_loop.is_running():
+        auto_refresh_loop.start()
 
 
 @bot.command(name="status")
@@ -387,23 +388,36 @@ async def cmd_bia(ctx):
 @tasks.loop(minutes=AUTO_REFRESH_MINUTES)
 async def auto_refresh_loop():
     global last_status_message_id, last_status_channel_id
+
     if not last_status_message_id or not last_status_channel_id:
         return
+
     channel = bot.get_channel(last_status_channel_id)
     if not channel:
         return
+
     try:
         msg = await channel.fetch_message(last_status_message_id)
+
         status = fetch_all_servers()
         embed = build_status_embed(status)
         embed.set_footer(text=f"Auto-refreshed • Last refreshed: {now_str()}")
+
         await check_and_announce_seed(status, channel)
         await msg.edit(embed=embed, view=StatusRefreshView())
+
+    except discord.NotFound:
+        # ✅ SPOROČILO JE BILO IZBRISANO → resetiraj auto refresh
+        print("Auto refresh message was deleted. Auto refresh paused.")
+        last_status_message_id = None
+        last_status_channel_id = None
+
     except Exception as e:
         print("Auto refresh error:", e)
 
 
 bot.run(TOKEN)
+
 
 
 
