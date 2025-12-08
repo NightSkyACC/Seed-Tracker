@@ -28,7 +28,8 @@ last_status_channel_id = None
 
 
 def now_str():
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    lj_time = datetime.now(ZoneInfo("Europe/Ljubljana"))
+    return lj_time.strftime("%d. %m. %Y %H:%M")
 
 
 def get_bm_server_raw(server_id: int):
@@ -402,4 +403,5 @@ async def auto_refresh_loop():
 
 
 bot.run(TOKEN)
+
 
